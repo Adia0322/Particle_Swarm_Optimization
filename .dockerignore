@@ -1,0 +1,24 @@
+# 版本控制與文件
+.git/
+.github/
+*.md
+
+# 暫存與建置產物
+build/
+html/
+Doxyfile
+
+# 大型檔案或燒錄檔
+*.iso
+*.img
+*.zip
+*.tar.gz
+
+# 本機設定與密鑰
+.env
+.env.*
+*.local
+.vscode/
+.idea/
+
+# 其他
