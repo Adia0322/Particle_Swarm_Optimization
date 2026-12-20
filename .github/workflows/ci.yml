@@ -1,0 +1,32 @@
+name: Quick CI Test
+
+# 1. 觸發條件：只要有人 push 到 main 或 master 分支就自動啟動
+on:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-and-test:
+    # 2. 指定執行環境：向 GitHub 免費借一台全新的 Ubuntu 虛擬機
+    runs-on: ubuntu-latest
+
+    steps:
+      # 步驟 A：把你這個 Repo 的程式碼下載到這台虛擬機裡
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 步驟 B：檢查環境與檔案結構（馬上讓你看到執行畫面）
+      - name: Check environment and files
+        run: |
+          echo "=== 虛擬機啟動成功！目前目錄檔案如下 ==="
+          ls -la
+          gcc --version
+          python3 --version
+
+      # 步驟 C：執行編譯或測試（先用 echo 測試，確認會動後再換成你的 make 或 python 指令）
+      - name: Run build or script
+        run: |
+          echo "開始模擬編譯與測試..."
+          # 如果你有 Makefile，把下面這行註解拿掉就能真的編譯：
+          # make
+          # python3 run_PSO.py
