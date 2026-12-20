@@ -23,10 +23,16 @@ jobs:
           gcc --version
           python3 --version
 
+      # 步驟 B-2：安裝 Python 套件（若完全沒用到外部套件可刪除這段）
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install numpy opencv-python-headless
+
       # 步驟 C：執行編譯或測試（先用 echo 測試，確認會動後再換成你的 make 或 python 指令）
       - name: Run build or script
         run: |
-          echo "開始模擬編譯與測試..."
-          # 如果你有 Makefile，把下面這行註解拿掉就能真的編譯：
-          # make
-          # python3 run_PSO.py
+          echo "開始編譯..."
+          make
+          echo "開始測試..."
+          python3 run_PSO.py
