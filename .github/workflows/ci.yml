@@ -1,38 +1,53 @@
 name: Quick CI Test
 
-# 1. 觸發條件：只要有人 push 到 main 或 master 分支就自動啟動
+# 觸發條件：只要有人 push 到 main 或 master 分支就自動啟動
 on:
   push:
     branches: [ "main", "master" ]
 
 jobs:
-  build-and-test:
-    # 2. 指定執行環境：向 GitHub 免費借一台全新的 Ubuntu 虛擬機
+  # 第一關(獨立虛擬機)：只負責編譯 C 程式碼
+  build:
+    # 指定執行環境：向 GitHub 借一台全新的 Ubuntu 虛擬機
     runs-on: ubuntu-latest
 
     steps:
-      # 步驟 A：把你這個 Repo 的程式碼下載到這台虛擬機裡
+      # 下載 Repo src code 到這台虛擬機裡
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 步驟 B：檢查環境與檔案結構（馬上讓你看到執行畫面）
-      - name: Check environment and files
-        run: |
-          echo "=== 虛擬機啟動成功！目前目錄檔案如下 ==="
-          ls -la
-          gcc --version
-          python3 --version
+      - name: Build C library
+        run: make
 
-      # 步驟 B-2：安裝 Python 套件（若完全沒用到外部套件可刪除這段）
+      # 把編譯出來的 .so 檔暫存起來，交給下一關使用
+      - name: Upload compiled library
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-so
+          path: "build/*.so"
+
+  # 第二關(獨立虛擬機)：等 build 綠燈後才啟動，負責跑 Python 測試
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 把上一關編譯好的 .so 檔下載回來
+      - name: Download compiled library
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-so
+          path: build
+
+      # 安裝套件
       - name: Install dependencies
         run: |
           python3 -m pip install --upgrade pip
           pip install numpy opencv-python-headless
 
-      # 步驟 C：執行編譯或測試（先用 echo 測試，確認會動後再換成你的 make 或 python 指令）
-      - name: Run build or script
-        run: |
-          echo "開始編譯..."
-          make
-          echo "開始測試..."
-          python3 run_PSO.py
+      # 執行測試
+      - name: Run PSO script
+        run: python3 run_PSO.py
