@@ -12,3 +12,4 @@ build/
 *.o
 
 to_do_list.txt
+.clangd
