@@ -9,5 +9,6 @@ build/
 *.dll
 *.xml
 *.lprof
-*.txt
 *.o
+
+to_do_list.txt

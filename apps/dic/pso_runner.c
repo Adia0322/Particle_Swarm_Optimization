@@ -2,7 +2,13 @@
 #include "dic_problem.h"
 #include "pso_comm.h"
 
-__declspec(dllexport)
+#ifdef _WIN32
+    #define PSO_API __declspec(dllexport)
+#else
+    #define PSO_API __attribute__((visibility("default")))
+#endif
+
+PSO_API
 void pso_optimize(double *ref_img, double *cur_img, int width, int height,\
                      int population, int subset_side_len,\
                      double *img_ref_pt, double *img_cur_pt, double *result){

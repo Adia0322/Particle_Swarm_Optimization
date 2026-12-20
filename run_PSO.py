@@ -2,11 +2,15 @@ import ctypes
 import numpy as np
 import cv2
 import os
-
+import sys
 class DICProcessor:
-    def __init__(self, dll_path='./build/pso.dll'):
+    def __init__(self, dll_path=None):
+        if dll_path is None:
+            ext = ".dll" if sys.platform == "win32" else ".so"
+            dll_path = f"./build/pso{ext}"
+
         if not os.path.exists(dll_path):
-            raise FileNotFoundError(f"DLL not found at {dll_path}")
+            raise FileNotFoundError(f"Library not found at {dll_path}")
         
         self.lib = ctypes.CDLL(dll_path)
         self._setup_argtypes()
@@ -62,9 +66,12 @@ class DICProcessor:
             'x': result_buffer[1],
             'coef': result_buffer[2]
         }
-    
+
+ext = ".dll" if sys.platform == "win32" else ".so"
+proc = DICProcessor(dll_path=f"./build/pso{ext}")
+
 if __name__ == "__main__":
-    proc = DICProcessor(dll_path='./build/pso.dll')
+    proc = DICProcessor()
 
     img1                    = cv2.imread('image/img1.jpg', 0)
     img2                    = cv2.imread('image/img1_shefted_5_5.jpg', 0)
